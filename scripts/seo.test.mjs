@@ -109,7 +109,9 @@ function firstRedirect(path) {
 assert.deepEqual(firstRedirect('/virtuves'), [308, '/virtuves/']);
 assert.deepEqual(firstRedirect('/styles.css/'), [308, '/styles.css']);
 assert.equal(firstRedirect('/.well-known/acme-challenge/example'), undefined);
-assert.equal(rules.length, approved.length);
+assert.deepEqual(firstRedirect('/sitemap_index.xml'), [301, '/sitemap.xml']);
+assert.equal(firstRedirect('/sitemap.xml'), undefined);
+assert.equal(rules.length, approved.length + 1); // The WordPress sitemap is separate from the page inventory.
 for (const record of approved) {
   for (const path of [record.oldPath, decodeURIComponent(record.oldPath)]) {
     assert.deepEqual(firstRedirect(path.slice(0, -1)), [301, record.target]);

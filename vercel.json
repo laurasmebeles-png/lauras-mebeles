@@ -20,6 +20,13 @@
       "continue": true
     },
     {
+      "src": "^/sitemap_index\\.xml/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/sitemap.xml"
+      }
+    },
+    {
       "src": "^/sakums/?$",
       "status": 301,
       "headers": {
