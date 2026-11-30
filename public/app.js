@@ -31,6 +31,7 @@ function closeMenu() {
   menuButton.setAttribute('aria-expanded','false');
   menuButton.setAttribute('aria-label',T('Atvērt izvēlni'));
 }
+window.matchMedia('(width < 1400px)').addEventListener('change', closeMenu);
 menuButton.addEventListener('click', () => {
   const open = $('#navigation').classList.toggle('open');
   menuButton.setAttribute('aria-expanded', String(open));
