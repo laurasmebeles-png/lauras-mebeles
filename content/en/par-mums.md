@@ -83,7 +83,7 @@ Vita Purcēna Designer and furniture designer
 
 Electrolux store
 
-HOOLIGAN Bubble tea & coffee
+Hooligaan Bubble Tea & Coffee
 
 Tison Bygg & Snickeri AB
 

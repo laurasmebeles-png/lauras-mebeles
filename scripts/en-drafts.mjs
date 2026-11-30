@@ -7,7 +7,7 @@ const dict={...read('src/i18n/en.json'),...read('content/en/pending-translations
 const reviews=read('src/i18n/reviews.en.json');
 const sourceReviews=new Map(read('src/reviews.json').map(r=>[r.id,r]));
 const plan=read('docs/research/2026-11-22/page-keyword-map.json').pages.filter(p=>!['home','kitchens'].includes(p.id));
-const neutral=new Set(['Matīsa iela 78A, Rīga, LV-1009','Ilze Svence','Vita Purcēna','HOOLIGAN Bubble tea & coffee','Tison Bygg & Snickeri AB','R.A.S.A. Co','SIA “Lauras mēbeles”','Google','Facebook','G','f']);
+const neutral=new Set(['Matīsa iela 78A, Rīga, LV-1009','Ilze Svence','Vita Purcēna','Hooligaan Bubble Tea & Coffee','Tison Bygg & Snickeri AB','R.A.S.A. Co','SIA “Lauras mēbeles”','Google','Facebook','G','f']);
 const missing=new Set();
 const pages=plan.map(page=>{
   let html=fs.readFileSync('public'+page.lv_path+'index.html','utf8').split(/<main[^>]*>/)[1].split('</main>')[0];

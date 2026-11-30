@@ -86,7 +86,7 @@ Sadaļas saglabātas pašreizējās LV lapas secībā. Latviskie bloku apzīmēj
 | Ilze Svence | Дизайнер |
 | Vita Purcēna | Дизайнер и проектировщик мебели |
 | Магазин Electrolux | |
-| HOOLIGAN Bubble tea & coffee | |
+| Hooligaan Bubble Tea & Coffee | |
 | Tison Bygg & Snickeri AB | |
 | R.A.S.A. Co | |
 

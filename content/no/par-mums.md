@@ -86,7 +86,7 @@ Vi samarbeider med designere og bedrifter i Latvia og utlandet.
 | Ilze Svence | Designer |
 | Vita Purcēna | Designer og møbeltegner |
 | Electrolux-butikken | |
-| HOOLIGAN Bubble tea & coffee | |
+| Hooligaan Bubble Tea & Coffee | |
 | Tison Bygg & Snickeri AB | |
 | R.A.S.A. Co | |
 

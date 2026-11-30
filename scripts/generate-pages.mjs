@@ -246,7 +246,7 @@ const partners=[
   ['Ilze Svence','Dizainere','des','ilze-svence.webp'],
   ['Vita Purcēna','Dizainere un mēbeļu projektētāja','des','vita-purcena.webp'],
   ['Veikals Electrolux','Sadarbības partneris','shop','electrolux.webp'],
-  ['HOOLIGAN Bubble tea & coffee','Sadarbības partneris','cup','hooligan.webp'],
+  ['Hooligaan Bubble Tea & Coffee','Sadarbības partneris','cup','hooligan.webp'],
   ['Tison Bygg & Snickeri AB','Sadarbības partneris Zviedrijā','globe','tison.webp'],
   ['R.A.S.A. Co','Sadarbības partneris','build','rasa.webp'],
   ['Prenta','Sadarbības partneris','shop','prenta.webp'],
