@@ -15,15 +15,28 @@ let privacyContent = await readFile(new URL('src/privacy.html', root), 'utf8');
 const cookieSettings = await readFile(new URL('src/cookie-settings.html', root), 'utf8');
 const tracking = trackingConfig();
 const trackingNotices = [];
-if (tracking.services.ga4) trackingNotices.push('Google Analytics 4 palīdz saprast, kā apmeklētāji izmanto vietni.');
+// This project's reviewed GTM container includes GA4. Other containers may use different tags.
+const usesGa4 = tracking.services.ga4 || (tracking.services.gtm === 'GTM-5WR48KBH' && tracking.enabled.analytics);
+if (usesGa4) {
+  trackingNotices.push('Ja atļaujat analītiku, Google Analytics 4 reģistrē apskatītās lapas, vietnes valodu un klikšķus uz tālruņa numura vai e-pasta adreses. Uzskaitām arī to, kad sākat aizpildīt kontaktformu un kad vietne pieņem pieteikumu. Kopā ar pieteikuma faktu uzskaitām izvēlēto mēbeļu kategoriju. Jūsu vārdu, kontaktinformāciju un ziņas tekstu no formas analītikai nenosūtām.');
+  trackingNotices.push('Google Analytics izmanto sīkdatnes _ga un _ga_*, lai atšķirtu apmeklētājus un sasaistītu darbības viena apmeklējuma laikā. Google noteiktais noklusējuma termiņš ir divi gadi. Jūsu pārlūks var tās dzēst agrāk.');
+}
 if (tracking.services.meta) trackingNotices.push('Ar jūsu piekrišanu Meta Pixel palīdz novērtēt reklāmu rezultātus.');
 if (tracking.services.linkedin) trackingNotices.push('Ar jūsu piekrišanu LinkedIn Insight Tag palīdz novērtēt reklāmu rezultātus.');
 if (tracking.services.gtm && tracking.enabled.analytics) trackingNotices.push('Ar jūsu piekrišanu Google Tag Manager pārvalda analītikas rīku ielādi.');
 if (tracking.services.gtm && tracking.enabled.marketing) trackingNotices.push('Ar jūsu piekrišanu Google Tag Manager pārvalda reklāmas rīku ielādi.');
+const formEnabled = process.env.CONTACT_ENABLED === 'true';
 privacyContent = privacyContent
   .replace('<!--tracking-tools-->', trackingNotices.map(notice => `<p>${notice}</p>`).join(''))
-  .replace('<!--contact-providers-->', process.env.CONTACT_ENABLED === 'true'
-    ? '<p>Cloudflare Turnstile pārbauda pārlūku, lai aizsargātu kontaktformu pret surogātpastu. Pieteikumu nosūtīšanai pa e-pastu izmantojam Resend.</p>' : '');
+  .replace('<!--contact-providers-->', formEnabled ? `
+    <p>Kad iesniedzat kontaktformu, ar Resend starpniecību nosūtām jūsu pieteikumu mūsu komandai pa e-pastu. Ja norādāt savu e-pasta adresi, uz to nosūtām arī apstiprinājumu.</p>
+    <p>Lai aizsargātu kontaktformu pret surogātpastu, izmantojam Cloudflare Turnstile. Pārbaudē Cloudflare apstrādā jūsu IP adresi un tehniskus datus par pārlūku.</p>` : '')
+  .replace('<!--contact-transfers-->', formEnabled ? `
+    <p>Apstrādājot kontaktformas pieteikumus un aizsargājot formu pret surogātpastu, arī Resend un Cloudflare var apstrādāt datus ārpus Eiropas Ekonomikas zonas.</p>
+    <ul>
+      <li><a href="https://resend.com/legal/dpa">Resend datu apstrādes noteikumi</a></li>
+      <li><a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile privātuma noteikumi</a></li>
+    </ul>` : '');
 const reviews = JSON.parse(await readFile(new URL('src/reviews.json',root),'utf8'));
 const nativeReviews = JSON.parse(await readFile(new URL('src/reviews.native.json',root),'utf8'));
 const kitchenGuide = await readFile(new URL('src/virtuves-padomi.html', root), 'utf8');

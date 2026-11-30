@@ -53,6 +53,14 @@ try {
     if (schema['@type'] === 'BreadcrumbList') assert.equal(schema.itemListElement.at(-1).item, url);
     else assert.equal(schema['@type'], 'Organization');
     assert.equal(html.includes('name="google-site-verification"'), url === launchOrigin + '/');
+    if (file.endsWith('privatuma-politika/index.html')) {
+      const policy = html.match(/<div class="section privacy-document">([\s\S]*?)<\/main>/)[1];
+      for (const provider of ['Google Analytics 4', 'Google Tag Manager', 'Cloudflare Turnstile', 'Resend']) {
+        assert.ok(policy.includes(provider), file + ' must name ' + provider);
+      }
+      assert.ok(policy.includes('_ga_*'), file);
+      assert.doesNotMatch(policy, /Meta Pixel|LinkedIn Insight Tag/);
+    }
     if (html.includes('id="lead-form"')) {
       assert.match(html, /"enabled":true,"siteKey":"fixture-public-key"/);
       assert.doesNotMatch(html, /class="form-demo"/);
