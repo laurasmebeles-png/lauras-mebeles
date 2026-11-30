@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { categories, projects, inspirationProjects } from '../src/catalog.mjs';
 import { config as i18nConfig, enabledLangs, defaultLang, langPrefix, loadDicts, translateHtml, mapProjects, hasLanguagePage, languagesForPage } from './i18n.mjs';
-import { sitemap, launchOrigin } from './seo.mjs';
+import { sitemap, launchOrigin, indexingEnabled, publicPageSchema } from './seo.mjs';
 import { contactMarkup } from './contact-markup.mjs';
 import { removeStaleGalleryPages } from './generated-gallery.mjs';
 import { trackingConfig } from '../src/tracking-config.mjs';
@@ -32,6 +32,7 @@ const galleryReviewIds = JSON.parse(await readFile(new URL('src/gallery-review-i
 // Kanoniskā adrese: SITE_URL (palaišanai: https://laurasmebeles.lv), citādi Vercel produkcijas adrese, citādi lokāli.
 const previewHost = process.env.VERCEL_ENV === 'preview' && (process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL);
 const siteUrl = ((previewHost && `https://${previewHost}`) || process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://127.0.0.1:4173')).replace(/\/+$/,'');
+const indexPublicPages = indexingEnabled(process.env, siteUrl);
 const siteName = 'Lauras mēbeles';
 const pageRecords = [];
 const dicts = await loadDicts();
@@ -306,9 +307,12 @@ const notFoundBody = `<section class="section not-found"><p class="eyebrow">404<
 for (const lang of enabledLangs) await renderPage(lang, '404', 'Lapa nav atrasta | Lauras mēbeles', notFoundBody, 'Lapa nav atrasta. Atgriezieties sākumlapā, apskatiet mēbeles vai sazinieties ar mums.', { notFound: true });
 const retiredArticleBody = `<section class="section not-found"><p class="eyebrow">404</p><h1>Šis raksts vairs nav pieejams</h1><p class="not-found-copy">Mūsu izgatavotās virtuves un to plānojumus varat apskatīt virtuvju sadaļā.</p><div class="not-found-actions"><a class="nk-button nk-button-dark" href="/virtuves/">Apskatīt mūsu virtuves</a><a class="nk-button nk-button-outline" href="/">Uz sākumlapu</a></div></section>`;
 await renderPage('lv', 'raksts-404', 'Raksts vairs nav pieejams | Lauras mēbeles', retiredArticleBody, 'Šī publikācija vairs nav pieejama. Apskatiet mūsu izgatavotās virtuves.', { notFound: true });
+await writeFile(new URL('public/robots.txt', root), indexPublicPages
+  ? `User-agent: *\nAllow: /\nSitemap: ${launchOrigin}/sitemap.xml\n`
+  : 'User-agent: *\nDisallow: /\n');
 await writeFile(new URL('public/sitemap.xml', root), sitemap(pageRecords, siteUrl));
 await writeFile(new URL('docs/migration/sitemap-launch.xml', root), sitemap(pageRecords, launchOrigin, { launch: true }));
-console.log('Sagatavotas pamatlapas, projektu lapas, četru valodu 404 un palaišanas sitemap sagatave. Priekšskatījums paliek noindex.');
+console.log(indexPublicPages ? 'Publiskās pamatlapas sagatavotas indeksēšanai.' : 'Priekšskatījums sagatavots ar noindex.');
 
 async function renderPage(lang,path,title,body,description='Lauras mēbeles. Virtuves, skapji un citas mēbeles pēc pasūtījuma. Apskatiet projektus un piesakiet savu ieceri.',options={}) {
   if (lang === 'lv' && path === 'virtuves') body += kitchenGuide;
@@ -321,6 +325,8 @@ async function renderPage(lang,path,title,body,description='Lauras mēbeles. Vir
   const [card, cardAlt] = shareCards.get(path) || homeCard;
   const photoPath = options.ogPhoto || `og/${card}.jpg`;
   const [photoWidth, photoHeight] = options.ogPhoto ? imgSizes[photoPath] : [1200, 630];
+  const indexable = indexPublicPages && !options.notFound && !options.reviewOnly;
+  const robots = options.reviewOnly ? 'noindex,follow' : indexable ? 'index,follow' : 'noindex,nofollow';
   const social=[
     ...(!options.notFound ? [`<link rel="canonical" href="${pageUrl}">`] : []),
     ...(!options.notFound&&pageLangs.length>1?[...pageLangs.map(l=>`<link rel="alternate" hreflang="${l}" href="${siteUrl}${langPrefix(l)}/${path?path+'/':''}">`),`<link rel="alternate" hreflang="x-default" href="${siteUrl}/${path?path+'/':''}">`]:[]),
@@ -337,11 +343,18 @@ async function renderPage(lang,path,title,body,description='Lauras mēbeles. Vir
     `<meta property="og:image:alt" content="${esc(options.ogPhoto ? title : cardAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`
   ].join('\n  ');
-  const pageHead=head.replace(/<title>.*?<\/title>/,`<title>${esc(title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">\n  ${social}`).replace('<script src="/app.js"',`${lang===defaultLang?'':`<script>window.LAURAS_I18N=${JSON.stringify(Object.fromEntries(appKeys.filter(k=>dicts[lang]?.[k]).map(k=>[k,dicts[lang][k]]))).replace(/</g,'\\u003c')};</script>\n  `}<script src="${pre}/projects.js" defer></script>\n  <script src="/app.js"`).replace('<meta name="robots" content="noindex,nofollow">',`<meta name="robots" content="${options.reviewOnly?'noindex,follow':'noindex,nofollow'}">`);
+  const pageHead=head.replace(/<title>.*?<\/title>/,`<title>${esc(title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">\n  ${social}`).replace('<script src="/app.js"',`${lang===defaultLang?'':`<script>window.LAURAS_I18N=${JSON.stringify(Object.fromEntries(appKeys.filter(k=>dicts[lang]?.[k]).map(k=>[k,dicts[lang][k]]))).replace(/</g,'\\u003c')};</script>\n  `}<script src="${pre}/projects.js" defer></script>\n  <script src="/app.js"`).replace('<meta name="robots" content="noindex,nofollow">',`<meta name="robots" content="${robots}">`);
   const switcher=pageLangs.length>1?`<div class="lang-switch" role="navigation" aria-label="Language">${pageLangs.map(l=>l===lang?`<span aria-current="true">${i18nConfig.languages[l].short}</span>`:`<a href="${langPrefix(l)}/${options.notFound?'404.html':path?path+'/':''}" hreflang="${l}" lang="${l}">${i18nConfig.languages[l].short}</a>`).join('')}</div>`:'';
   const trackingHead = pageHead.replace('<script src="/tracking.js"', `<script type="application/json" id="tracking-config">${JSON.stringify(tracking).replace(/</g, '\\u003c')}</script>\n  <script src="/tracking.js"`);
   let html=`${trackingHead}<body>${header.replace('</header>',switcher+'</header>')}<main id="saturs">${body}</main>${footer}${dialog}${cookieSettings}</body></html>`;
   if(lang!==defaultLang){ html=translateHtml(html.replace('<html lang="lv">',`<html lang="${lang}">`),dicts[lang]||{},lang).replace(/[\t ]+$/gm,''); }
+  if (indexable) {
+    const schema = publicPageSchema({ lang, path, title: dicts[lang]?.[title] || title });
+    const verification = !path && lang === defaultLang
+      ? '<meta name="google-site-verification" content="s4V28g-dzBnGOyZjUUkeTz6ukHNTuRY6b8aSBRIjNYI">' : '';
+    html = html.replace('</head>', () => verification + '<script type="application/ld+json">' +
+      JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script></head>');
+  }
   html = contactMarkup(html, lang);
   await writeFile(new URL(options.notFound ? `${path}.html` : 'index.html',folder),html);
   pageRecords.push({ lang, path, reviewOnly: !!options.reviewOnly, notFound: !!options.notFound, indexable: !/<meta name="robots" content="[^"]*noindex/.test(html) });

@@ -12,6 +12,7 @@
     "test:i18n": "npm run build && node scripts/i18n.test.mjs",
     "generate": "node scripts/generate-pages.mjs",
     "i18n:extract": "node scripts/generate-pages.mjs && node scripts/i18n-extract.mjs",
+    "test:launch": "node scripts/launch.test.mjs",
     "test:seo": "node scripts/seo.test.mjs && node scripts/http.test.mjs",
     "test:contact": "node --test scripts/contact.test.mjs",
     "preview:emails": "node scripts/contact-previews.mjs"

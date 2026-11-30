@@ -119,6 +119,7 @@ for (const record of approved) {
 }
 assert.equal(vercel.routes[0].headers['X-Robots-Tag'], 'noindex, nofollow');
 assert.equal(vercel.routes[0].continue, true);
+assert.deepEqual(vercel.routes[0].missing, [{ type: 'host', value: 'laurasmebeles.lv' }]);
 const apiRoute = vercel.routes.findIndex(route => route.src === '^/api/contact/?$');
 const filesystem = vercel.routes.findIndex(route => route.handle === 'filesystem');
 assert.ok(apiRoute > 0 && apiRoute < filesystem, 'Contact API precedes static files and localized 404 fallbacks');

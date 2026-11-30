@@ -65,6 +65,16 @@ test('path, language, category, context and honeypot validated on the server', (
   }
   assert.ok(validateSubmission(valid({ contactMethod:'phone',phone:'+47 123 45 678',email:'' })).data);
 });
+test('production requires the canonical form origin and rejects preview origins', async () => {
+  const production = { ...env, VERCEL_ENV:'production' };
+  const handler = createContactHandler({ env:production, fetchImpl:() => assert.fail('No external request allowed') });
+  assert.equal((await invoke(handler,valid())).status,503);
+  production.CONTACT_ALLOWED_ORIGINS = 'https://laurasmebeles.lv';
+  assert.equal((await invoke(handler,valid())).status,403);
+  production.CONTACT_ALLOWED_ORIGINS += ',' + origin;
+  assert.equal((await invoke(handler,valid())).status,503);
+});
+
 test('private Preview only sends to its designated test mailbox', async () => {
   const previewEnv = { ...env, VERCEL_ENV:'preview' };
   const handler = createContactHandler({ env:previewEnv, fetchImpl:() => assert.fail('No external request allowed') });

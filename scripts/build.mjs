@@ -7,4 +7,4 @@ await cp(new URL('../public/', import.meta.url), output, {
   // Numbered local copies of old gallery HTML are not site pages.
   filter: source => !/[/\\]index \d+\.html$/i.test(source)
 });
-console.log('Uzmetuma statiskie faili sagatavoti dist/. Nav paredzēti publiskai palaišanai.');
+console.log('Statiskie faili sagatavoti dist/.');

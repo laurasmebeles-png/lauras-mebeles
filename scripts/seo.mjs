@@ -23,3 +23,30 @@ export function languageForPath(pathname) {
   const first = pathname.split('/')[1];
   return enabledLangs.includes(first) ? first : 'lv';
 }
+
+export function indexingEnabled(env, siteUrl) {
+  if (env.SITE_INDEXING !== 'true' || env.VERCEL_ENV !== 'production') return false;
+  if (siteUrl !== launchOrigin || env.SITE_URL?.replace(/\/+$/, '') !== launchOrigin) {
+    throw new Error('Public indexing requires SITE_URL=' + launchOrigin);
+  }
+  return true;
+}
+
+export function publicPageSchema({ lang, path, title }) {
+  const home = launchOrigin + langPrefix(lang) + '/';
+  if (!path) {
+    return {
+      '@context': 'https://schema.org', '@type': 'Organization',
+      '@id': launchOrigin + '/#organization', name: 'Lauras mēbeles',
+      url: launchOrigin + '/', logo: launchOrigin + '/images/logo.png'
+    };
+  }
+  const homeName = { lv: 'Sākums', en: 'Home', ru: 'Главная', no: 'Hjem' }[lang];
+  return {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: homeName, item: home },
+      { '@type': 'ListItem', position: 2, name: title.split(' | ')[0], item: home + path + '/' }
+    ]
+  };
+}
