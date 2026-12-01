@@ -87,7 +87,7 @@ function simulatePage(localStorage, tracking = config) {
     static now() { return simulatedTime; }
   }
   const realm = vm.createContext({
-    window, document, location, localStorage, Date: BrowserDate,
+    window, document, location, localStorage, Date: BrowserDate, URL, URLSearchParams,
     setTimeout(callback) { timer = callback; return 1; },
     clearTimeout() { timer = undefined; },
   });

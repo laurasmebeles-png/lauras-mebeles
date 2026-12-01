@@ -29,9 +29,31 @@
     document.head.append(script);
   }
 
-  function clearMeasurementCookies() {
+  function pageContext() {
+    const page = new URL(location.pathname, location.origin);
+    const incoming = new URLSearchParams(location.search);
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign']) {
+      const value = incoming.get(key)?.trim();
+      if (value && /^[\p{L}\p{M}\d][\p{L}\p{M}\d ._-]{0,99}$/u.test(value) &&
+          !/\d(?:[ ._-]*\d){7}/.test(value)) page.searchParams.set(key, value);
+    }
+    let referrer = '';
+    if (document.referrer) {
+      try {
+        const from = new URL(document.referrer);
+        if (from.protocol === 'https:' || from.protocol === 'http:') {
+          referrer = from.origin + (from.origin === location.origin ? from.pathname : '/');
+        }
+      } catch { /* A missing or unreadable referrer is a direct visit. */ }
+    }
+    return { page_location: page.href, page_referrer: referrer, page_language: document.documentElement.lang };
+  }
+
+  function clearDeclinedCookies() {
     const names = document.cookie.split(';').map(part => part.split('=')[0].trim())
-      .filter(name => /^(?:_ga(?:_|$)|_gid$|_gat(?:_|$)|_gcl_|_fbp$|_fbc$|li_fat_id$)/.test(name));
+      .filter(name => (!consent.analytics && /^(?:_ga(?:_|$)|_gid$|_gat(?:_|$))/.test(name)) ||
+        (!consent.marketing && /^(?:_gcl_|_fbp$|_fbc$|li_fat_id$)/.test(name)));
+    if (!names.length) return;
     const hostParts = location.hostname.split('.');
     const domains = ['', ...hostParts.map((_, index) => '.' + hostParts.slice(index).join('.'))];
     const parts = location.pathname.split('/').filter(Boolean);
@@ -52,10 +74,14 @@
       [category, config.enabled[category] && selected[category] === true && validUntil > Date.now()]));
     const revoked = (previous.analytics && !consent.analytics) || (previous.marketing && !consent.marketing);
     if (ids.ga4) window['ga-disable-' + ids.ga4] = !consent.analytics;
+    // An SDK can write a session cookie while the old document unloads.
+    // Apply the stored choice on the next page and on cross-tab changes too.
+    if (!consent.analytics || !consent.marketing) {
+      try { clearDeclinedCookies(); } catch { /* Cookie access may be blocked by the browser. */ }
+    }
     if (revoked) {
       restarting = scripts.size > 0;
-      if (window.fbq) window.fbq('consent', 'revoke');
-      try { clearMeasurementCookies(); } catch { /* Cookie access may be blocked by the browser. */ }
+      if (window.fbq && !consent.marketing) window.fbq('consent', 'revoke');
       for (const script of scripts.values()) script.remove();
       // Reload destroys SDK listeners, timers and queued work from the previous choice.
       // Removing a script element alone does not stop code that has already executed.
@@ -71,14 +97,16 @@
       ad_user_data: consent.marketing ? 'granted' : 'denied',
       ad_personalization: consent.marketing ? 'granted' : 'denied'
     });
-    const page = location.origin + location.pathname;
-    const language = document.documentElement.lang;
     if (ids.gtm) {
       // An arbitrary container can contain both Google and third-party tags.
       // Its declared purposes must all be accepted before it receives any access.
       if (config.gtmCategories.every(category => consent[category])) {
         if (!scripts.has('gtm')) {
-          window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js', page_language: language });
+          const context = pageContext();
+          // Set defaults before either Google script runs. The container sends the one explicit page_view.
+          googleCommand('set', { ...context, send_page_view: false, allow_google_signals: false,
+            allow_ad_personalization_signals: false });
+          window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js', ...context });
           loadScript('gtm', 'https://www.googletagmanager.com/gtm.js?id=' + ids.gtm);
         }
       }
@@ -86,11 +114,15 @@
     }
     if (consent.analytics && ids.ga4 && !scripts.has('ga4')) {
       window.gtag = googleCommand;
+      const context = pageContext();
+      googleCommand('set', { ...context, send_page_view: false, allow_google_signals: false,
+        allow_ad_personalization_signals: false });
       googleCommand('js', new Date());
       googleCommand('config', ids.ga4, {
-        page_location: page, page_referrer: '', page_language: language,
+        send_page_view: false,
         allow_google_signals: false, allow_ad_personalization_signals: false
       });
+      googleCommand('event', 'page_view', context);
       loadScript('ga4', 'https://www.googletagmanager.com/gtag/js?id=' + ids.ga4);
     }
     if (consent.marketing && ids.meta && !scripts.has('meta')) {

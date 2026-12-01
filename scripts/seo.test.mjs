@@ -111,7 +111,20 @@ assert.deepEqual(firstRedirect('/styles.css/'), [308, '/styles.css']);
 assert.equal(firstRedirect('/.well-known/acme-challenge/example'), undefined);
 assert.deepEqual(firstRedirect('/sitemap_index.xml'), [301, '/sitemap.xml']);
 assert.equal(firstRedirect('/sitemap.xml'), undefined);
-assert.equal(rules.length, approved.length + 1); // The WordPress sitemap is separate from the page inventory.
+const imageRules = rules.filter(rule => rule.src.startsWith('^/wp-content/uploads/'));
+assert.equal(rules.length - imageRules.length, approved.length + 1); // Includes the old sitemap.
+for (const rule of imageRules) {
+  assert.match(rule.headers.Location, /^\/images\/[\w/.-]+\.(?:png|webp)$/);
+  assert.ok((await stat(new URL('public' + rule.headers.Location, root))).isFile());
+}
+for (const [source, target] of [
+  ['/wp-content/uploads/2025/09/9.jpg', '/images/prieksnams.webp'],
+  ['/wp-content/uploads/2025/09/9-150x150.jpg', '/images/prieksnams.webp'],
+  ['/wp-content/uploads/2022/11/289671922_5262004757189645_4067860790118800219_n.jpg', '/images/materiali-a.webp']
+]) assert.deepEqual(firstRedirect(source), [301, target]);
+for (const source of ['/wp-content/uploads/2025/09/9-987x987.jpg', '/wp-content/uploads/2025/08/9.jpg']) {
+  assert.equal(firstRedirect(source), undefined);
+}
 for (const record of approved) {
   for (const path of [record.oldPath, decodeURIComponent(record.oldPath)]) {
     assert.deepEqual(firstRedirect(path.slice(0, -1)), [301, record.target]);

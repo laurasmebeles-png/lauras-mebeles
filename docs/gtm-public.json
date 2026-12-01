@@ -90,7 +90,7 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "https://{{Page Hostname}}{{Page Path}}"
+                    "value": "{{DLV - page_location}}"
                   }
                 ]
               },
@@ -104,7 +104,8 @@
                   },
                   {
                     "type": "TEMPLATE",
-                    "key": "parameterValue"
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_referrer}}"
                   }
                 ]
               }
@@ -160,7 +161,7 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "https://{{Page Hostname}}{{Page Path}}"
+                    "value": "{{DLV - page_location}}"
                   }
                 ]
               },
@@ -174,7 +175,8 @@
                   },
                   {
                     "type": "TEMPLATE",
-                    "key": "parameterValue"
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_referrer}}"
                   }
                 ]
               },
@@ -271,7 +273,7 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "https://{{Page Hostname}}{{Page Path}}"
+                    "value": "{{DLV - page_location}}"
                   }
                 ]
               },
@@ -285,7 +287,8 @@
                   },
                   {
                     "type": "TEMPLATE",
-                    "key": "parameterValue"
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_referrer}}"
                   }
                 ]
               }
@@ -347,7 +350,7 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "https://{{Page Hostname}}{{Page Path}}"
+                    "value": "{{DLV - page_location}}"
                   }
                 ]
               },
@@ -361,7 +364,8 @@
                   },
                   {
                     "type": "TEMPLATE",
-                    "key": "parameterValue"
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_referrer}}"
                   }
                 ]
               },
@@ -438,7 +442,7 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "https://{{Page Hostname}}{{Page Path}}"
+                    "value": "{{DLV - page_location}}"
                   }
                 ]
               },
@@ -452,7 +456,8 @@
                   },
                   {
                     "type": "TEMPLATE",
-                    "key": "parameterValue"
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_referrer}}"
                   }
                 ]
               },
@@ -529,7 +534,7 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "https://{{Page Hostname}}{{Page Path}}"
+                    "value": "{{DLV - page_location}}"
                   }
                 ]
               },
@@ -543,7 +548,8 @@
                   },
                   {
                     "type": "TEMPLATE",
-                    "key": "parameterValue"
+                    "key": "parameterValue",
+                    "value": "{{DLV - page_referrer}}"
                   }
                 ]
               }
@@ -834,6 +840,64 @@
           }
         ],
         "fingerprint": "1795688512247"
+      },
+      {
+        "accountId": "6408227498",
+        "containerId": "288902115",
+        "variableId": "201",
+        "name": "DLV - page_location",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "true"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "page_location"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "defaultValue",
+            "value": "https://{{Page Hostname}}{{Page Path}}"
+          }
+        ]
+      },
+      {
+        "accountId": "6408227498",
+        "containerId": "288902115",
+        "variableId": "202",
+        "name": "DLV - page_referrer",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "true"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "page_referrer"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "defaultValue",
+            "value": ""
+          }
+        ]
       }
     ],
     "builtInVariable": [
