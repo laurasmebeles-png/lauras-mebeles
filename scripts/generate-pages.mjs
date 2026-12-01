@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { categories, projects, inspirationProjects } from '../src/catalog.mjs';
 import { config as i18nConfig, enabledLangs, defaultLang, langPrefix, loadDicts, translateHtml, mapProjects, hasLanguagePage, languagesForPage } from './i18n.mjs';
-import { sitemap, launchOrigin, indexingEnabled, publicPageSchema } from './seo.mjs';
+import { sitemap, sitemapIndex, launchOrigin, indexingEnabled, publicPageSchema } from './seo.mjs';
 import { contactMarkup } from './contact-markup.mjs';
 import { removeStaleGalleryPages } from './generated-gallery.mjs';
 import { trackingConfig } from '../src/tracking-config.mjs';
@@ -323,7 +323,19 @@ await renderPage('lv', 'raksts-404', 'Raksts vairs nav pieejams | Lauras mēbele
 await writeFile(new URL('public/robots.txt', root), indexPublicPages
   ? `User-agent: *\nAllow: /\nSitemap: ${launchOrigin}/sitemap.xml\n`
   : 'User-agent: *\nDisallow: /\n');
-await writeFile(new URL('public/sitemap.xml', root), sitemap(pageRecords, siteUrl));
+const sitemapFiles = [];
+for (const language of enabledLangs) {
+  // Keep the WordPress page sitemap address working for Google's last known index.
+  const file = language === 'lv' ? 'page-sitemap.xml' : `page-sitemap-${language}.xml`;
+  const destination = new URL(`public/${file}`, root);
+  if (pageRecords.some(record => record.lang === language && record.indexable && !record.reviewOnly && !record.notFound)) {
+    await writeFile(destination, sitemap(pageRecords, siteUrl, { language }));
+    sitemapFiles.push(file);
+  } else {
+    await rm(destination, { force: true });
+  }
+}
+await writeFile(new URL('public/sitemap.xml', root), sitemapFiles.length ? sitemapIndex(sitemapFiles, siteUrl) : sitemap(pageRecords, siteUrl));
 await writeFile(new URL('docs/migration/sitemap-launch.xml', root), sitemap(pageRecords, launchOrigin, { launch: true }));
 console.log(indexPublicPages ? 'Publiskās pamatlapas sagatavotas indeksēšanai.' : 'Priekšskatījums sagatavots ar noindex.');
 

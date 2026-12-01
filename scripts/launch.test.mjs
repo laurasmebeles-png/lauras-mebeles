@@ -29,9 +29,25 @@ try {
     execFileSync(process.execPath, ['scripts/' + script + '.mjs'], { cwd, env });
   }
   const xml = await read('sitemap.xml');
-  const pages = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+  const locations = source => [...source.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.match(xml, /<sitemapindex /);
+  const files = ['page-sitemap.xml', 'page-sitemap-en.xml', 'page-sitemap-ru.xml', 'page-sitemap-no.xml'];
+  assert.deepEqual(locations(xml), files.map(file => launchOrigin + '/' + file));
+  const pages = new Set();
+  const inventory = await readFile(new URL('../docs/migration/sitemap-launch.xml', import.meta.url), 'utf8');
+  for (const file of files) {
+    const child = await read(file);
+    const lang = file.match(/-(en|ru|no)\.xml$/)?.[1] || 'lv';
+    const entries = [...child.matchAll(/<url>[\s\S]*?<\/url>/g)];
+    assert.equal(entries.length, 15);
+    for (const [entry] of entries) {
+      const [url] = locations(entry);
+      assert.equal(new URL(url).pathname.match(/^\/(en|ru|no)\//)?.[1] || 'lv', lang);
+      assert.ok(inventory.includes(entry), url);
+      pages.add(url);
+    }
+  }
   assert.equal(pages.size, 60);
-  assert.equal(xml, await readFile(new URL('../docs/migration/sitemap-launch.xml', import.meta.url), 'utf8'));
   assert.equal(await read('robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + launchOrigin + '/sitemap.xml\n');
   let main = 0, excluded = 0;
   for (const file of await readdir(join(cwd, 'dist'), { recursive: true })) {

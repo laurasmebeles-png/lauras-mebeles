@@ -1,0 +1,14 @@
+@namespace sm url("http://www.sitemaps.org/schemas/sitemap/0.9");
+
+sm|urlset {
+  display: block;
+  margin: 1.5rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+sm|url {
+  display: block;
+  padding: .4rem 0;
+  border-bottom: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
