@@ -48,7 +48,24 @@ try {
     }
   }
   assert.equal(pages.size, 60);
-  assert.equal(await read('robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + launchOrigin + '/sitemap.xml\n');
+  const beforePhotos = new Set();
+  const afterPhotos = new Set();
+  for (const prefix of ['', 'en/', 'ru/', 'no/']) {
+    const comparisons = await read(prefix + 'iedvesmai/index.html');
+    for (const [, stage, photo] of comparisons.matchAll(/<img class="ba-(before|after)" src="([^"]+)"/g)) {
+      (stage === 'before' ? beforePhotos : afterPhotos).add(photo);
+    }
+  }
+  assert.ok(beforePhotos.has('/images/iedvesmai/ramja-virtuve-pirms.webp'));
+  assert.ok(beforePhotos.has('/images/iedvesmai/stura-virtuve-img-9281.webp'));
+  assert.ok(afterPhotos.size > 0);
+  for (const photo of afterPhotos) assert.ok(!beforePhotos.has(photo), photo);
+  const robotsGroups = (await read('robots.txt')).trimEnd().split('\n\n');
+  assert.deepEqual(robotsGroups, [
+    'User-agent: *\nAllow: /',
+    ['User-agent: Googlebot', 'User-agent: Googlebot-Image', ...[...beforePhotos].sort().map(photo => 'Disallow: ' + photo)].join('\n'),
+    'Sitemap: ' + launchOrigin + '/sitemap.xml'
+  ]);
   const preferredImages = new Map([
     ['/', 'sakums.jpg'], ['/virtuves/', 'virtuves.jpg'], ['/iedvesmai/', 'iedvesmai-pec.jpg']
   ]);

@@ -321,8 +321,14 @@ const notFoundBody = `<section class="section not-found"><p class="eyebrow">404<
 for (const lang of enabledLangs) await renderPage(lang, '404', 'Lapa nav atrasta | Lauras mēbeles', notFoundBody, 'Lapa nav atrasta. Atgriezieties sākumlapā, apskatiet mēbeles vai sazinieties ar mums.', { notFound: true });
 const retiredArticleBody = `<section class="section not-found"><p class="eyebrow">404</p><h1>Šis raksts vairs nav pieejams</h1><p class="not-found-copy">Mūsu izgatavotās virtuves un to plānojumus varat apskatīt virtuvju sadaļā.</p><div class="not-found-actions"><a class="nk-button nk-button-dark" href="/virtuves/">Apskatīt mūsu virtuves</a><a class="nk-button nk-button-outline" href="/">Uz sākumlapu</a></div></section>`;
 await renderPage('lv', 'raksts-404', 'Raksts vairs nav pieejams | Lauras mēbeles', retiredArticleBody, 'Šī publikācija vairs nav pieejama. Apskatiet mūsu izgatavotās virtuves.', { notFound: true });
+const beforePhotos = new Set(projectsData.map(project => project.before).filter(Boolean));
 await writeFile(new URL('public/robots.txt', root), indexPublicPages
-  ? `User-agent: *\nAllow: /\nSitemap: ${launchOrigin}/sitemap.xml\n`
+  ? [
+      'User-agent: *', 'Allow: /', '',
+      'User-agent: Googlebot', 'User-agent: Googlebot-Image',
+      ...[...beforePhotos].sort().map(photo => `Disallow: /images/${photo}`),
+      '', `Sitemap: ${launchOrigin}/sitemap.xml`, ''
+    ].join('\n')
   : 'User-agent: *\nDisallow: /\n');
 const sitemapFiles = [];
 for (const language of enabledLangs) {
