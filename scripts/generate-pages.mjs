@@ -60,15 +60,16 @@ const appKeys = [...new Set([
   'Aizvērt izvēlni', 'Apturēt bilžu maiņu', 'Turpināt bilžu maiņu'
 ])];
 const homeCard = ['sakums', 'Melna virtuve ar stikla vitrīnām, koka toņa virsmu un apaļu ēdamgaldu'];
-const inspirationCard = ['iedvesmai', 'Virtuve bēšos toņos ar akmens raksta sienas paneli un dzīvojamo zonu'];
+const livingAreaCard = ['iedvesmai', 'Virtuve bēšos toņos ar akmens raksta sienas paneli un dzīvojamo zonu'];
 const shareCards = new Map([
   ...categories.map(category => [category.path, [category.path, category.heroAlt]]),
   ['cenas', ['cenas', 'Gaiša stūra virtuve ar rāmja fasādēm']],
   ['par-mums', ['par-mums', 'Lauras mēbeļu darbinieks pie iekārtas uzņēmuma ražotnē']],
-  ['iedvesmai', inspirationCard],
-  ['musu-darbi', inspirationCard],
-  ['pakalpojumi', inspirationCard]
+  ['iedvesmai', ['iedvesmai-pec', 'Gaiša virtuve ar rāmja fasādēm']],
+  ['musu-darbi', livingAreaCard],
+  ['pakalpojumi', livingAreaCard]
 ]);
+const preferredImagePages = new Set(['', 'virtuves', 'iedvesmai']);
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const arrow = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
 const reviewPath = '/virtuves-mebeles-atsauksmes-virtuves-iekartas/';
@@ -349,6 +350,7 @@ async function renderPage(lang,path,title,body,description='Lauras mēbeles. Vir
   const pageUrl=`${siteUrl}${pre}/${path?path+'/':''}`;
   const [card, cardAlt] = shareCards.get(path) || homeCard;
   const photoPath = options.ogPhoto || `og/${card}.jpg`;
+  const imageUrl = `${siteUrl}/images/${photoPath}`;
   const [photoWidth, photoHeight] = options.ogPhoto ? imgSizes[photoPath] : [1200, 630];
   const indexable = indexPublicPages && !options.notFound && !options.reviewOnly;
   const robots = options.reviewOnly ? 'noindex,follow' : indexable ? 'index,follow' : 'noindex,nofollow';
@@ -361,7 +363,7 @@ async function renderPage(lang,path,title,body,description='Lauras mēbeles. Vir
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(description)}">`,
     ...(!options.notFound ? [`<meta property="og:url" content="${pageUrl}">`] : []),
-    `<meta property="og:image" content="${siteUrl}/images/${photoPath}">`,
+    `<meta property="og:image" content="${imageUrl}">`,
     `<meta property="og:image:type" content="${photoPath.endsWith('.webp') ? 'image/webp' : 'image/jpeg'}">`,
     `<meta property="og:image:width" content="${photoWidth}">`,
     `<meta property="og:image:height" content="${photoHeight}">`,
@@ -374,11 +376,18 @@ async function renderPage(lang,path,title,body,description='Lauras mēbeles. Vir
   let html=`${trackingHead}<body>${header.replace('</header>',switcher+'</header>')}<main id="saturs">${body}</main>${footer}${dialog}${cookieSettings}</body></html>`;
   if(lang!==defaultLang){ html=translateHtml(html.replace('<html lang="lv">',`<html lang="${lang}">`),dicts[lang]||{},lang).replace(/[\t ]+$/gm,''); }
   if (indexable) {
-    const schema = publicPageSchema({ lang, path, title: dicts[lang]?.[title] || title });
+    const schemas = [publicPageSchema({ lang, path, title: dicts[lang]?.[title] || title })];
+    if (preferredImagePages.has(path)) {
+      schemas.push({
+        '@context': 'https://schema.org', '@type': 'WebPage',
+        url: pageUrl, primaryImageOfPage: imageUrl
+      });
+    }
     const verification = !path && lang === defaultLang
       ? '<meta name="google-site-verification" content="s4V28g-dzBnGOyZjUUkeTz6ukHNTuRY6b8aSBRIjNYI">' : '';
-    html = html.replace('</head>', () => verification + '<script type="application/ld+json">' +
-      JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script></head>');
+    const structuredData = schemas.map(schema => '<script type="application/ld+json">' +
+      JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>').join('');
+    html = html.replace('</head>', () => verification + structuredData + '</head>');
   }
   html = contactMarkup(html, lang);
   await writeFile(new URL(options.notFound ? `${path}.html` : 'index.html',folder),html);

@@ -49,6 +49,9 @@ try {
   }
   assert.equal(pages.size, 60);
   assert.equal(await read('robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + launchOrigin + '/sitemap.xml\n');
+  const preferredImages = new Map([
+    ['/', 'sakums.jpg'], ['/virtuves/', 'virtuves.jpg'], ['/iedvesmai/', 'iedvesmai-pec.jpg']
+  ]);
   let main = 0, excluded = 0;
   for (const file of await readdir(join(cwd, 'dist'), { recursive: true })) {
     if (!file.endsWith('.html')) continue;
@@ -65,9 +68,21 @@ try {
     assert.ok(html.includes('property="og:url" content="' + url + '"'));
     assert.equal((html.match(/<link rel="alternate" hreflang="/g) || []).length, 5);
     assert.doesNotMatch(html, /fixture-private-key|fixture-resend-key/);
-    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match => JSON.parse(match[1]));
+    const [schema] = schemas;
     if (schema['@type'] === 'BreadcrumbList') assert.equal(schema.itemListElement.at(-1).item, url);
     else assert.equal(schema['@type'], 'Organization');
+    const path = new URL(url).pathname.replace(/^\/(en|ru|no)\//, '/');
+    const webPages = schemas.filter(item => item['@type'] === 'WebPage');
+    if (preferredImages.has(path)) {
+      const image = launchOrigin + '/images/og/' + preferredImages.get(path);
+      assert.equal(webPages.length, 1, url);
+      assert.equal(webPages[0].url, url);
+      assert.equal(webPages[0].primaryImageOfPage, image);
+      assert.ok(html.includes('property="og:image" content="' + image + '"'), url);
+    } else {
+      assert.equal(webPages.length, 0, url);
+    }
     assert.equal(html.includes('name="google-site-verification"'), url === launchOrigin + '/');
     if (file.endsWith('privatuma-politika/index.html')) {
       const policy = html.match(/<div class="section privacy-document">([\s\S]*?)<\/main>/)[1];
