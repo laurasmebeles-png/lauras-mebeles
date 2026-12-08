@@ -13,6 +13,9 @@ export function trackingConfig(env = process.env) {
     if (value && !pattern.test(value)) throw new Error(`Invalid ${variable}`);
     services[service] = value;
   }
+  if (env.VERCEL_ENV === 'production' && env.SITE_URL?.replace(/\/$/, '') === 'https://laurasmebeles.lv') {
+    services.tunt = '5041';
+  }
   if (services.gtm && (services.ga4 || services.meta || services.linkedin)) {
     throw new Error('Configure either a GTM container or direct tracking IDs to avoid duplicate tags.');
   }
@@ -25,7 +28,7 @@ export function trackingConfig(env = process.env) {
     services, gtmCategories,
     enabled: {
       maps: true,
-      analytics: Boolean(services.ga4 || (services.gtm && gtmCategories.includes('analytics'))),
+      analytics: Boolean(services.tunt || services.ga4 || (services.gtm && gtmCategories.includes('analytics'))),
       marketing: Boolean(services.meta || services.linkedin || (services.gtm && gtmCategories.includes('marketing')))
     }
   };
