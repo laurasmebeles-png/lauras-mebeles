@@ -182,7 +182,7 @@ function revealHero() { heroPhoto.classList.add('is-ready'); }
 if (heroPhoto?.complete && heroPhoto.naturalWidth) revealHero();
 else heroPhoto?.addEventListener('load', revealHero, { once: true });
 
-// Melnā virtuve ir pirmā; tās rādīšanas laiks ir mazliet īsāks.
+// Sākumlapas attēlu maiņa.
 (() => {
   const hero = document.querySelector('[data-hero]');
   if (!hero) return;
@@ -191,7 +191,6 @@ else heroPhoto?.addEventListener('load', revealHero, { once: true });
   if (slides.length < 2) { button?.remove(); return; }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const interval = 4200;
-  const firstInterval = 3900;
   let index = 0;
   let timer;
   let paused = reducedMotion.matches;
@@ -207,7 +206,7 @@ else heroPhoto?.addEventListener('load', revealHero, { once: true });
       index = (index + 1) % slides.length;
       slides[index].classList.add('is-active');
       schedule();
-    }, index === 0 ? firstInterval : interval);
+    }, Number(slides[index].dataset.duration) || interval);
   };
   button?.addEventListener('click', () => { paused = !paused; updateButton(); schedule(); });
   document.addEventListener('visibilitychange', schedule);

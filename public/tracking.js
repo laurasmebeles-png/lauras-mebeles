@@ -67,11 +67,41 @@
     }
   }
 
+  function updateTunt() {
+    if (!ids.tunt || location.origin !== 'https://laurasmebeles.lv') return;
+    const slot = document.querySelector('[data-tunt-slot]');
+    if (!slot) return;
+    if (!consent.analytics) {
+      slot.replaceChildren();
+      slot.hidden = true;
+      return;
+    }
+    if (slot.firstChild) return;
+    const frame = document.createElement('iframe');
+    frame.title = slot.title;
+    frame.width = 64;
+    frame.height = 32;
+    frame.style.border = '0';
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    frame.addEventListener('load', () => {
+      if (!frame.isConnected || !consent.analytics || validUntil <= Date.now()) return;
+      // The sandbox has an opaque origin. Send only public, generated page metadata.
+      frame.contentWindow.postMessage({
+        type: 'tunt-page', page: document.querySelector('link[rel="canonical"]').href, title: document.title
+      }, '*');
+    }, { once: true });
+    frame.src = '/tunt-counter.html';
+    slot.hidden = false;
+    slot.append(frame);
+  }
+
   function applyConsent(selected, expiresAt) {
     const previous = consent;
     validUntil = expiresAt || 0;
     consent = Object.fromEntries(Object.keys(config.enabled).map(category =>
       [category, config.enabled[category] && selected[category] === true && validUntil > Date.now()]));
+    updateTunt();
     const revoked = (previous.analytics && !consent.analytics) || (previous.marketing && !consent.marketing);
     if (ids.ga4) window['ga-disable-' + ids.ga4] = !consent.analytics;
     // An SDK can write a session cookie while the old document unloads.

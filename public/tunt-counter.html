@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="lv"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer"><title>Tunt</title></head><body>
+<script>
+// The provider uses document.write. Run its original script inside this frame only.
+function showCounter(event) {
+  if (parent === window || event.source !== parent || event.origin !== 'https://laurasmebeles.lv') return;
+  if (event.data?.type !== 'tunt-page' || typeof event.data.title !== 'string') return;
+  const page = new URL(event.data.page);
+  if (page.origin !== event.origin || location.origin !== page.origin) return;
+  window.removeEventListener('message', showCounter);
+  history.replaceState(null, '', page.pathname);
+  document.open();
+  document.write('<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title></title><body style="margin:0">');
+  document.title = event.data.title;
+  document.write('<script src="https://stats.tunt.lv/js.php?id=5041"><\/script>');
+  document.close();
+}
+window.addEventListener('message', showCounter);
+</script></body></html>
