@@ -2581,6 +2581,8 @@
   "Ļauj novērtēt reklāmu rezultātus.": "Hjelper oss å måle effekten av annonser.",
   "Atlasīto atsauksmju skaits: {n}": "Antall viste omtaler: {n}",
   "Šajā atlasē nav atsauksmju.": "Ingen omtaler passer til dette filteret.",
+  "Ja atļaujat analītiku, Tunt skaita lapu skatījumus. Tunt saņem apskatītās lapas adresi un nosaukumu, jūsu IP adresi, kā arī informāciju par pārlūku un ekrāna izmēriem. Tunt var izmantot sīkdatnes.": "Hvis du samtykker til analyse, teller Tunt sidevisninger. Tunt mottar adressen og tittelen på siden du besøker, IP-adressen din og opplysninger om nettleseren din og skjermstørrelsen. Tunt kan bruke informasjonskapsler.",
+  "Tunt apmeklējumu skaitītājs": "Besøksteller fra Tunt",
   "Ar jūsu piekrišanu Google Tag Manager pārvalda analītikas rīku ielādi.": "Med ditt samtykke styrer Google Tag Manager innlastingen av analyseverktøy.",
   "Ar jūsu piekrišanu Google Tag Manager pārvalda reklāmas rīku ielādi.": "Med ditt samtykke styrer Google Tag Manager innlastingen av annonseverktøy.",
   "Ar jūsu piekrišanu Meta Pixel palīdz novērtēt reklāmu rezultātus.": "Med ditt samtykke bruker vi Meta Pixel til å måle effekten av annonser.",
