@@ -103,7 +103,7 @@ try {
     assert.equal(html.includes('name="google-site-verification"'), url === launchOrigin + '/');
     if (file.endsWith('privatuma-politika/index.html')) {
       const policy = html.match(/<div class="section privacy-document">([\s\S]*?)<\/main>/)[1];
-      for (const provider of ['Google Analytics 4', 'Google Tag Manager', 'Cloudflare Turnstile', 'Resend']) {
+      for (const provider of ['Google Analytics 4', 'Google Tag Manager', 'Tunt', 'Cloudflare Turnstile', 'Resend']) {
         assert.ok(policy.includes(provider), file + ' must name ' + provider);
       }
       assert.ok(policy.includes('_ga_*'), file);
@@ -115,8 +115,9 @@ try {
     }
   }
   assert.equal(main, 60);
-  assert.equal(excluded, 174 * 4 + 5);
-  console.log('Public rehearsal passed: 60 indexable pages, 696 gallery pages and 5 errors excluded.');
+  assert.equal(excluded, 174 * 4 + 5 + 1);
+  assert.ok(!pages.has(launchOrigin + '/tunt-counter.html'));
+  console.log('Public rehearsal passed: 60 indexable pages; 696 gallery pages, 5 errors and the Tunt frame excluded.');
 } finally {
   await rm(cwd, { recursive: true, force: true });
 }
